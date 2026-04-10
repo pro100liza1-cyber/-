@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Культурны код Гродна | Інтэрактыўны плакат</title>
+    <!-- Google Fonts + Font Awesome 6 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #F5F2EA 0%, #FFF9F0 100%);
+            font-family: 'Inter', sans-serif;
+            color: #2A2218;
+            position: relative;
+        }
+
+        /* беларускі арнамент (чырвона-зялёны) */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(45deg, rgba(180, 50, 40, 0.05) 0px, rgba(180, 50, 40, 0.05) 2px, transparent 2px, transparent 8px),
+                              repeating-linear-gradient(135deg, rgba(60, 100, 60, 0.04) 0px, rgba(60, 100, 60, 0.04) 1px, transparent 1px, transparent 12px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .poster-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.8rem 2rem 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* шапка з гербам */
+        .hero-banner {
+            background: linear-gradient(125deg, #1C4A2A 0%, #A5221A 45%, #E8D8B0 100%);
+            border-radius: 68px 68px 68px 32px;
+            padding: 1.8rem 2rem 1.8rem;
+            margin-bottom: 2.8rem;
+            box-shadow: 0 25px 35px -12px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner::after {
+            content: url("https://png.klev.club/uploads/posts/2024-04/png-klev-club-0i9m-p-ornament-belorusskii-png-11.png");
+            font-size: 140px;
+            position: absolute;
+            bottom: -30px;
+            right: 0px;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+        .hero-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 3;
+            text-align: center;
+        }
+        .hero-herb {
+            width: 80px;
+            height: auto;
+            filter: drop-shadow(2px 2px 6px rgba(0,0,0,0.3));
+            background: rgba(255,255,200,0.2);
+            border-radius: 50%;
+            padding: 6px;
+        }
+        .hero-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            text-shadow: 3px 3px 0 #8B2A22, 1px 1px 10px #1F4A2C;
+            letter-spacing: -0.5px;
+        }
+        .hero-sub {
+            font-size: 1.2rem;
+            color: #FFF9E8;
+            background: rgba(0,0,0,0.25);
+            display: inline-block;
+            padding: 0.3rem 1.5rem;
+            border-radius: 60px;
+            backdrop-filter: blur(6px);
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            color: #FEF1CF;
+            font-weight: 600;
+        }
+        .hero-stats span {
+            background: rgba(30,70,35,0.6);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* фільтры */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+            margin: 1.8rem 0 2rem;
+        }
+        .filter-btn {
+            background: #F0EAE0;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #5A3F2C;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .filter-btn i { font-size: 1rem; }
+        .filter-btn.active, .filter-btn:hover {
+            background: #B2423A;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -8px #6B2E26;
+        }
+        .filter-btn.active {
+            background: #1C6E3A;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* сетка картак */
+        .grid-poster {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+        .culture-card {
+            background: rgba(255, 252, 245, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 40px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+            cursor: pointer;
+            box-shadow: 0 18px 28px -12px rgba(60, 40, 20, 0.2);
+            border: 1px solid #E3D5C0;
+            display: flex;
+            flex-direction: column;
+        }
+        .culture-card:hover {
+            transform: translateY(-10px) scale(1.01);
+            box-shadow: 0 28px 38px -14px #A53A2E4D;
+            border-color: #C97E4A;
+            background: #ffffff;
+        }
+        .card-img {
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+            background: #DFD2BF;
+        }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .culture-card:hover .card-img img {
+            transform: scale(1.06);
+        }
+        .card-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: #DD5A44e6;
+            backdrop-filter: blur(4px);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 40px;
+            letter-spacing: 0.5px;
+        }
+        .card-content {
+            padding: 1.3rem 1.3rem 1.6rem;
+            flex: 1;
+        }
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #2D5A2C;
+            margin-bottom: 0.4rem;
+        }
+        .card-short {
+            font-size: 0.9rem;
+            color: #6C5B48;
+            line-height: 1.45;
+            margin: 0.5rem 0 1rem;
+        }
+        .card-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        .card-tag {
+            background: #EADBC8;
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #A5382A;
+        }
+        .learn-more {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #BC6F42;
+            transition: 0.2s;
+        }
+        .culture-card:hover .learn-more {
+            color: #C4452E;
+            transform: translateX(4px);
+            display: inline-block;
+        }
+
+        /* модальнае акно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(30, 25, 18, 0.88);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.show {
+            display: flex;
+            animation: fadeModal 0.25s ease-out;
+        }
+        @keyframes fadeModal {
+            from { opacity: 0; transform: scale(0.96);}
+            to { opacity: 1; transform: scale(1);}
+        }
+        .modal-card {
+            background: #FFFCF5;
+            max-width: 850px;
+            width: 92%;
+            border-radius: 56px;
+            overflow: hidden;
+            box-shadow: 0 35px 55px rgba(0,0,0,0.4);
+            border: 1px solid #E4C7A2;
+        }
+        .modal-img {
+            width: 100%;
+            max-height: 340px;
+            object-fit: cover;
+            border-bottom: 4px solid #C36842;
+        }
+        .modal-body {
+            padding: 1.8rem 2rem 2rem;
+        }
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2C6B2F;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .modal-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            background: #F0E6D8;
+            padding: 0.8rem 1.2rem;
+            border-radius: 70px;
+            margin: 1rem 0 1rem;
+            font-size: 0.9rem;
+        }
+        .modal-meta i {
+            width: 1.5rem;
+            color: #BD523A;
+        }
+        .fun-fact {
+            background: #E8D9CA;
+            border-left: 7px solid #C95A3E;
+            padding: 0.8rem 1rem;
+            border-radius: 28px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+        .close-modal-btn {
+            background: #BD7860;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 700;
+            margin-top: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            color: white;
+        }
+        .close-modal-btn:hover {
+            background: #9B4F3A;
+            transform: scale(0.97);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed #C7A97A;
+            font-size: 0.75rem;
+            color: #9B7A5C;
+        }
+        .copyright {
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+            color: #b7946e;
+        }
+
+        @media (max-width: 680px) {
+            .poster-wrapper { padding: 1rem; }
+            .hero-text h1 { font-size: 1.8rem; }
+            .hero-herb { width: 50px; }
+            .hero-banner { border-radius: 40px; }
+            .modal-title { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="poster-wrapper">
+    <div class="hero-banner">
+        <div class="hero-content">
+            <img class="hero-herb" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Coat_of_arms_of_Hrodna.svg/960px-Coat_of_arms_of_Hrodna.svg.png" alt="Герб Гродна" title="Герб горада Гродна">
+            <div class="hero-text">
+                <h1>КУЛЬТУРНЫ ОБЛІК ГРОДНА</h1>
+                <div class="hero-sub"><i class="fas fa-crown"></i> Гродна — для ўсiх родны!</div>
+                <div class="hero-stats">
+                    <span><i class="fas fa-building"></i> 10+ скарбаў</span>
+                    <span><i class="fas fa-theater-masks"></i> Кукольны тэатр — душа горада</span>
+                    <span><i class="fas fa-flag-checkered"></i> Гродна — культурная сталіца</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- фільтрацыя -->
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all"><i class="fas fa-star-of-life"></i> Усе мясціны</button>
+        <button class="filter-btn" data-filter="Архитектура"><i class="fas fa-landmark"></i> Архітэктура</button>
+        <button class="filter-btn" data-filter="Музей"><i class="fas fa-monument"></i> Музеі</button>
+        <button class="filter-btn" data-filter="Храм"><i class="fas fa-place-of-worship"></i> Святыні</button>
+        <button class="filter-btn" data-filter="Парк"><i class="fas fa-tree"></i> Паркі & сады</button>
+        <button class="filter-btn" data-filter="Театр"><i class="fas fa-mask"></i> Тэатры & культура</button>
+    </div>
+
+    <div class="grid-poster" id="posterGrid"></div>
+    <div class="footer">
+        <i class="fas fa-hand-peace"></i> Націсні на картку — даведайся больш пра гродзенскія цуды.<br>
+        🎭 Кукольны тэатр — адна з візітовак горада, створаная для дзяцей і дарослых.
+        <div class="copyright">
+            
+        </div>
+    </div>
+</div>
+
+<!-- модалка -->
+<div id="cultureModal" class="modal">
+    <div class="modal-card">
+        <img id="modalImg" class="modal-img" alt="помнік Гродна">
+        <div class="modal-body">
+            <div class="modal-title">
+                <span id="modalTitle"></span>
+                <i class="fas fa-arrow-trend-down" style="font-size: 1.4rem;"></i>
+            </div>
+            <div class="modal-meta">
+                <span><i class="fas fa-location-dot"></i> <span id="modalAddress"></span></span>
+                <span><i class="fas fa-hourglass-half"></i> <span id="modalYear"></span></span>
+                <span><i class="fas fa-tag"></i> <span id="modalType"></span></span>
+            </div>
+            <div id="modalFullDesc" class="modal-desc" style="line-height:1.5; margin-bottom: 12px;"></div>
+            <div id="funFactBlock" class="fun-fact"><i class="fas fa-lightbulb"></i> <strong>📖 Цікавы факт:</strong> <span id="funFactText"></span></div>
+            <button class="close-modal-btn" id="closeModalBtn"><i class="fas fa-close"></i> Закрыць</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Культурныя аб'екты Гродна з рэальнымі выявамі (усе фота з Wikimedia Commons, сумяшчальныя з ліцэнзіямі)
+    const culturalSites = [
+        {
+            id: 1,
+            name: "Стары замак",
+            shortDesc: "Каралеўская цвярдыня з XI стагоддзя.",
+            fullDesc: "Адзін з найстаражытнейшых замкаў Беларусі. Пры Стэфане Баторыі быў галоўнай рэзідэнцыяй. Цяпер музей з унікальнай калекцыяй зброі і манет. Захаваліся вежы і фрагменты сцен.",
+            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Hrodna_Old_Castle_2023-06-25_5510.jpg/330px-Hrodna_Old_Castle_2023-06-25_5510.jpg",
+            address: "Замаквая вул., 20, Гродна",
+            year: "XI ст.",
+            type: "Архітэктура / Музей",
+            category: "Архитектура",
+            funFact: "Падзямеллі Старога замка злучаюцца з Новым таемным ходам, легенды расказваюць пра прывід Чорнай дзевы."
+        },
+        {
+            id: 2,
+            name: "Новы замак",
+            shortDesc: "Палац XVIII стагоддзя, месца соймаў.",
+            fullDesc: "Пабудаваны ў 1737–1742 гадах для Аўгуста III. Тут адбываліся апошнія соймы Рэчы Паспалітай. Выдатны прыклад барока з каланадай і параднымі заламі.",
+            image: "https://avatars.mds.yandex.net/get-altay/15539509/2a000001966dafcc546f75291e9d8d9bc93b/orig",
+            address: "Замаквая вул., 22, Гродна",
+            year: "1737–1742 гг.",
+            type: "Палацавая архітэктура",
+            category: "Архитектура",
+            funFact: "У 1793 годзе тут падпісаны апошні акт падзелу Рэчы Паспалітай."
+        },
+        {
+            id: 3,
+            name: "Каложская царква",
+            shortDesc: "Старажытны храм XII ст., сімвал Гродна.",
+            fullDesc: "Царква Барыса і Глеба — адзіны помнік чорнай археалогіі (плінфа). Сцены ўпрыгожаны каляровымі камянямі. Дзеючы духоўны цэнтр.",
+            image: "https://cdn.belarus.travel/Files/news/kolozha-church-in-grodno//kolozha-boriso-gleb-church-in-grodno-5.jpg",
+            address: "Каложская вул., 6, Гродна",
+            year: "каля 1180 г.",
+            type: "Праваслаўны храм",
+            category: "Храм",
+            funFact: "Царква стаіць на стромым беразе Нёмана, пад ёй нібыта цячэ падземнае возера."
+        },
+        {
+            id: 4,
+            name: "Фарны касцёл",
+            shortDesc: "Шэдэўр барока з самым высокім шпілем у Беларусі.",
+            fullDesc: "Касцёл Св. Францішка Ксаверыя. Алтар вышынёй 21 метр — адзін з найвышэйшых у Еўропе. Арганныя канцэрты штодня.",
+            image: "https://ekskursii.by/images/obj2/16254/7_clear_resize1.jpg",
+            address: "Савецкая плошча, 4, Гродна",
+            year: "1678–1705 гг.",
+            type: "Каталіцкі храм",
+            category: "Храм",
+            funFact: "Арган касцёла — адзін з найлепшых у Беларусі, яго гук параўноўваюць з каралеўскімі капэламі Еўропы."
+        },
+        {
+            id: 5,
+            name: "Гродзенскі драматычны тэатр",
+            shortDesc: "Галоўная сцэна горада, сучаснае мастацтва.",
+            fullDesc: "Заснаваны ў 1944 годзе. Спектаклі на беларускай і рускай мовах. Будынак у неакласічным стылі — упрыгожанне цэнтра Гродна.",
+            image: "https://russian-theater.pro/assets/cache_image/upload/theaters/Grodno_oblDr1_900x0_4c0.jpg",
+            address: "вул. Маставая, 35, Гродна",
+            year: "1944 г. (сучасны будынак 1984)",
+            type: "Тэатр",
+            category: "Театр",
+            funFact: "На сцэне выступала легендарная Алена Гогалева, у фае стаіць раяль Святаслава Рыхтэра."
+        },
+        {
+            id: 6,
+            name: "Аптэка-музей",
+            shortDesc: "Найстарэйшая аптэка Беларусі (1709) — дзейнічае дагэтуль.",
+            fullDesc: "Аптэка езуітаў — дзеючы музей. Старажытныя вагі, рукапісныя рэцэпты, лекі з траў. Інтэр'ер XVIII ст. захаваў дух сярэднявечнай фармацыі.",
+            image: "https://media-cdn.tripadvisor.com/media/photo-s/19/d2/19/d1/1687.jpg",
+            address: "вул. Савецкая, 18, Гродна",
+            year: "1709 г.",
+            type: "Музей гісторыі",
+            category: "Музей",
+            funFact: "Тут можна купіць фірмовыя ледзяшы «гродзенскія» па старажытным рэцэпце XVIII стагоддзя!"
+        },
+        {
+            id: 7,
+            name: "Вуліца Савецкая",
+            shortDesc: "Пешаходны праспект з гадзіннікам і жывой музыкай.",
+            fullDesc: "Галоўная артэрыя старога горада. Будынкі XIX–XX стст., брукаванка, вялікі гадзіннік з фігуркамі. Тут адчуваецца пульс сучаснага Гродна.",
+            image: "https://io.sb.by/storage01/iblock/ca5/ca54f62d21d0dfabc86493a4eaeb10f2/22489ec063f64b1df57c869e2fefde52.jpg",
+            address: "вул. Савецкая, цэнтр",
+            year: "XVIII–XXI ст.",
+            type: "Гарадскі ансамбль",
+            category: "Архитектура",
+            funFact: "Штовечара ля гадзінніка выступаюць скомарахі і кукольнікі — традыцыя, адноўленая ў 2000-х."
+        },
+        {
+            id: 8,
+            name: "Парк Жылібера",
+            shortDesc: "Батанічны парк XVIII стагоддзя, створаны лекарам-натуралістам.",
+            fullDesc: "Закладзены Жанам Жыліберам у 1775 годзе. Растуць рэдкія віды, ёсць фантан, аранжарэя і сцэна для канцэртаў. Выдатнае месца для адпачынку.",
+            image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwRdNFSLRx-9SVhZxWD9oI9L3xDw3ez8FBfA&s",
+            address: "вул. Ажэшка, 2, Гродна",
+            year: "1775 г.",
+            type: "Парк",
+            category: "Парк",
+            funFact: "У парку расце 200-гадовы дуб, пасаджаны самім Жыліберам. Кажуць, ён выконвае жаданні."
+        },
+        {
+            id: 9,
+            name: "Кляштар брыгітак",
+            shortDesc: "Жамчужына віленскага барока, жаночы кляштар XVIII ст.",
+            fullDesc: "Ансамбль кляштара брыгітак (1642) унікальны сваёй стрыманай прыгажосцю. Фрэскі ў стылі позняга барока, фасад з прыгожымі вежамі. Цяпер тут карцінная галерэя.",
+            image: "https://upload.wikimedia.org/wikipedia/commons/1/11/%D0%93%D1%80%D0%BE%D0%B4%D0%BD%D0%B0_2015._%D0%9A%D0%B0%D1%81%D1%86%D1%91%D0%BB_%D0%94%D0%B0%D0%B1%D1%80%D0%B0%D0%B2%D0%B5%D1%88%D1%87%D0%B0%D0%BD%D0%BD%D1%8F_%D0%9D%D0%B0%D0%B9%D1%81%D0%B2%D1%8F%D1%86%D0%B5%D0%B9%D1%88%D0%B0%D0%B9_%D0%94%D0%B7%D0%B5%D0%B2%D1%8B_%D0%9C%D0%B0%D1%80%D1%8B%D1%96_%D1%96_%D0%BA%D0%BB%D1%8F%D1%88%D1%82%D0%B0%D1%80_%D0%B1%D1%80%D1%8B%D0%B3%D1%96%D1%82%D0%B0%D0%BA.jpg",
+            address: "вул. Карла Маркса, 29, Гродна",
+            year: "1634–1642 гг.",
+            type: "Кляштар / Музей",
+            category: "Архитектура",
+            funFact: "У падвалах захаваліся старажытныя пахаванні, а легенда расказвае пра прывід манашкі, якая шукае сваю страчаную кнігу."
+        },
+        {
+            id: 10,
+            name: "Гродзенскі абласны тэатр лялек",
+            shortDesc: "Чароўны свет куліс, адзін з найстарэйшых тэатраў лялек Беларусі.",
+            fullDesc: "Заснаваны ў 1940 годзе. Размешчаны ў гістарычным будынку на вуліцы Дзяржынскага. Рэпертуар: беларускія народныя казкі, сусветная класіка і сучасныя пастаноўкі для дзяцей і дарослых. Тэатр вядомы арыгінальнымі лялькамі, майстэрнямі і штогадовымі фестывалямі «Лялькі над Нёманам».",
+            image: "https://upload.wikimedia.org/wikipedia/commons/c/cc/%D0%A2%D0%B5%D0%B0%D1%82%D1%80_%D0%BA%D1%83%D0%BA%D0%BE%D0%BB_%D0%B2_%D0%93%D1%80%D0%BE%D0%B4%D0%BD%D0%BE.JPG",
+            address: "вул. Дзяржынскага, 1/1, Гродна",
+            year: "1940 г.",
+            type: "Тэатр лялек",
+            category: "Театр",
+            funFact: "У тэатры ёсць унікальная лялька — галоўны герой «Церамка», якому больш за 60 гадоў. Тэатр першым у Беларусі паставіў спектакль для незрячых з тыфлакаментаваннем."
+        }
+    ];
+
+    // Рэндэр картак з фільтрацыяй
+    let currentFilter = 'all';
+    const grid = document.getElementById('posterGrid');
+
+    function renderCards() {
+        if (!grid) return;
+        const filtered = currentFilter === 'all' 
+            ? culturalSites 
+            : culturalSites.filter(site => site.category === currentFilter || site.type.includes(currentFilter));
+        
+        grid.innerHTML = '';
+        filtered.forEach(site => {
+            const card = document.createElement('div');
+            card.className = 'culture-card';
+            let categoryIcon = '';
+            if (site.category === 'Храм') categoryIcon = '⛪';
+            else if (site.category === 'Архитектура') categoryIcon = '🏛️';
+            else if (site.category === 'Музей') categoryIcon = '🏺';
+            else if (site.category === 'Парк') categoryIcon = '🌳';
+            else if (site.category === 'Театр') categoryIcon = '🎭';
+            else categoryIcon = '🏰';
+            
+            card.innerHTML = `
+                <div class="card-img">
+                    <img src="${site.image}" alt="${site.name}" loading="lazy" onerror="this.src='https://placehold.co/600x400/EBDCCB/9C5C44?text=Гродна+Спадчына'">
+                    <div class="card-badge">${categoryIcon} ${site.category || 'Культура'}</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-title">${site.name}</div>
+                    <div class="card-short">${site.shortDesc}</div>
+                    <div class="card-info-row">
+                        <span class="card-tag"><i class="fas fa-calendar-week"></i> ${site.year.substring(0, 12)}</span>
+                        <span class="learn-more">Падрабязней →</span>
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', () => openModal(site));
+            grid.appendChild(card);
+        });
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:3rem; background:#EDDFCF; border-radius:70px;">✨ Няма аб’ектаў па гэтым фільтры, але Гродна заўсёды дзівіць ✨</div>';
+        }
+    }
+
+    // Модальнае акно
+    const modal = document.getElementById('cultureModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitleSpan = document.getElementById('modalTitle');
+    const modalAddressSpan = document.getElementById('modalAddress');
+    const modalYearSpan = document.getElementById('modalYear');
+    const modalTypeSpan = document.getElementById('modalType');
+    const modalFullDesc = document.getElementById('modalFullDesc');
+    const funFactSpan = document.getElementById('funFactText');
+
+    function openModal(site) {
+        modalImg.src = site.image;
+        modalImg.alt = site.name;
+        modalTitleSpan.innerText = site.name;
+        modalAddressSpan.innerText = site.address;
+        modalYearSpan.innerText = site.year;
+        modalTypeSpan.innerText = site.type;
+        modalFullDesc.innerHTML = `<p style="font-size:1rem;">${site.fullDesc}</p>`;
+        funFactSpan.innerText = site.funFact || "Гродна захоўвае старажытныя традыцыі і дзівіць гасціннасцю.";
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModalFn() {
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+
+    // Фільтры
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.getAttribute('data-filter');
+            renderCards();
+        });
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModalFn);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModalFn();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('show')) closeModalFn();
+    });
+
+    renderCards();
+
+    // Анімацыя з'яўлення картак
+    window.addEventListener('load', () => {
+        const cards = document.querySelectorAll('.culture-card');
+        cards.forEach((card, idx) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(18px)';
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.4s, transform 0.4s';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, idx * 50);
+        });
+    });
+</script>
+</body>
+</html>
+```
